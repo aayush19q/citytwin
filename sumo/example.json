@@ -1,0 +1,38 @@
+[
+  {
+    "policy": "Fixed time",
+    "seed": 42,
+    "scenario": 1,
+    "requested": 916,
+    "departed": 866,
+    "completed": 673,
+    "haltAndPendingSeconds": 52403
+  },
+  {
+    "policy": "Queue pressure",
+    "seed": 42,
+    "scenario": 1,
+    "requested": 916,
+    "departed": 916,
+    "completed": 786,
+    "haltAndPendingSeconds": 14751
+  },
+  {
+    "policy": "Q-learning",
+    "seed": 42,
+    "scenario": 1,
+    "requested": 916,
+    "departed": 916,
+    "completed": 786,
+    "haltAndPendingSeconds": 13020
+  },
+  {
+    "policy": "Green wave",
+    "seed": 42,
+    "scenario": 1,
+    "requested": 916,
+    "departed": 865,
+    "completed": 718,
+    "haltAndPendingSeconds": 31383
+  }
+]

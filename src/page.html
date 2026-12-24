@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CityTwin · Traffic control lab</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 34 35" width="35" height="36" aria-hidden="true">
+          <path fill="#62ebca" d="M2 9 17 1 32 9 17 17Z M2 13 15 20V34L2 26Z" />
+          <path fill="#6aa4ff" d="M19 20 32 13V26L19 34Z" /></svg
+        >CityTwin<span>Traffic control lab</span>
+      </div>
+      <div class="actions">
+        <button id="study">Study results</button><button id="info">Guide</button
+        ><button id="export">↓ &nbsp; Export CSV</button>
+      </div>
+    </header>
+    <main>
+      <section class="tools">
+        <label>Traffic pattern<select id="scenario"></select></label>
+        <label>Signal control<select id="method"></select></label>
+        <label
+          >Demand<select id="demand">
+            <option value=".7">70%</option>
+            <option value="1" selected>100%</option>
+            <option value="1.25">125%</option>
+          </select></label
+        >
+        <label
+          >Seed<input id="seed" type="number" min="0" max="999999" value="42"
+        /></label>
+        <div class="play">
+          <select aria-label="Playback speed" id="speed">
+            <option value="1">1×</option>
+            <option value="4" selected>4×</option>
+            <option value="12">12×</option>
+            <option value="30">30×</option>
+          </select>
+          <button
+            id="reset"
+            aria-label="Restart from zero"
+            title="Restart from zero"
+          >
+            ↺</button
+          ><button id="pause">Ⅱ &nbsp; Pause</button>
+        </div>
+      </section>
+      <div class="layout">
+        <section class="map">
+          <canvas
+            id="city"
+            aria-label="Interactive model of nine junctions"
+          ></canvas>
+          <div class="maphead">
+            <div>
+              <div class="eyebrow">
+                <i id="dot"></i><span id="running">RUNNING</span> &nbsp; /
+                &nbsp; SYNTHETIC GRID
+              </div>
+              <h2>Central district</h2>
+            </div>
+            <button id="view">Top view</button>
+          </div>
+          <div class="mapfoot">
+            <span id="tip"
+              >Drag to orbit · Scroll to zoom · Select a junction</span
+            >
+            <span><i></i> Green &nbsp; <i class="red"></i> Stop</span>
+          </div>
+        </section>
+        <aside>
+          <section class="panel">
+            <h3>Network performance</h3>
+            <div class="stats">
+              <div><span>Waiting now</span><b id="queue"></b></div>
+              <div><span>Delay / request</span><b id="delay"></b></div>
+              <div><span>Completed trips</span><b id="completed"></b></div>
+              <div><span>30s forecast</span><b id="prediction"></b></div>
+            </div>
+            <div id="emergency" hidden></div>
+          </section>
+          <section class="panel growth">
+            <div class="row">
+              <h3>Waiting vehicles</h3>
+              <span class="sub">Last 3 min</span>
+            </div>
+            <svg
+              id="chart"
+              role="img"
+              aria-label="Waiting vehicles per policy"
+              viewBox="0 0 330 101"
+            ></svg>
+            <div class="row sub">
+              <span>Controller</span><span>Delay / request</span>
+            </div>
+            <div id="policies"></div>
+            <div id="delta"></div>
+          </section>
+          <section class="panel junction">
+            <div class="row">
+              <select aria-label="Selected junction" id="junction"></select
+              ><span id="phase"></span>
+            </div>
+            <div id="pressure"></div>
+          </section>
+        </aside>
+      </div>
+      <section class="timeline">
+        <strong id="time"></strong
+        ><input
+          type="range"
+          min="0"
+          max="600"
+          step="1"
+          id="scrub"
+          aria-label="Simulation time in seconds"
+        /><span>10:00</span><button id="end">Run to end →</button>
+      </section>
+      <footer><span id="carbon"></span><span id="mae"></span></footer>
+    </main>
+    <dialog id="paper">
+      <div class="row">
+        <h2>Which controller wins?</h2>
+        <button id="dismiss">Close</button>
+      </div>
+      <p>
+        Frozen study results from 20 paired test seeds per pattern, at 100%
+        demand. The table shows mean seconds of waiting per requested trip.
+        Lower is better. These values stay fixed when you change the live
+        controls.
+      </p>
+      <div class="table">
+        <table>
+          <thead>
+            <tr>
+              <th>Pattern</th>
+              <th>Green wave</th>
+              <th>Pressure</th>
+              <th>Q-learning</th>
+              <th>95% CI for difference</th>
+            </tr>
+          </thead>
+          <tbody id="studyRows"></tbody>
+        </table>
+      </div>
+      <h3>Why coordination matters</h3>
+      <p>
+        Free-flow travel between consecutive junctions takes 16 seconds.
+        Staggered signals let a group of vehicles pass several lights in
+        sequence. This works especially well under balanced demand. During a
+        morning peak, the trained policy can give the busier direction more
+        time.
+      </p>
+      <h3>How the comparison was made</h3>
+      <p>
+        Eight fixed plans were evaluated using seeds 51–60. Staggered 16-second
+        phases won in each pattern. Seeds 901–920 then tested that choice
+        against pressure control and Q-learning. The interval estimates
+        Q-learning minus green wave using paired differences. The tidal reversal
+        interval includes zero, so the direction of that effect is uncertain.
+      </p>
+    </dialog>
+    <dialog id="guide">
+      <div class="row">
+        <h2>Inside CityTwin</h2>
+        <button id="close">Close</button>
+      </div>
+      <h3>Compare the same journeys</h3>
+      <p>
+        All four policies see the same seeded requests on a synthetic 3 × 3
+        grid. Switching controllers changes the map without restarting. The
+        first view starts 90 seconds in. Drag the timeline to replay any second.
+        Changing demand, seed or traffic pattern restarts the experiment.
+      </p>
+      <h3>Control every eight seconds</h3>
+      <p>
+        Fixed time changes direction every 16 seconds. Green wave starts
+        neighbouring intersections in opposite phases to coordinate traffic.
+        Queue pressure compares nearby inflow with available exit space.
+        Q-learning uses a policy trained for 300 episodes. All controllers share
+        a four-second all-red clearance at a change. In Emergency mode an
+        approaching ambulance gets priority at the next decision. Ambulances
+        stay in their lane.
+      </p>
+      <h3>Interpret the metrics</h3>
+      <p>
+        Waiting counts stopped vehicles and pending entries. Delay is cumulative
+        waiting time divided by requests so far, including unfinished trips. The
+        forecast uses online regression to predict waiting 30 seconds ahead. MAE
+        measures average absolute error against actual counts. Persistence
+        predicts the present count stays unchanged.
+      </p>
+      <p>
+        Illustrative idle CO₂ uses an assumed 0.65 g per on-road stopped second.
+        It excludes boundary queues, moving emissions and vehicle differences.
+        These simulated values cannot establish savings on real roads.
+      </p>
+      <p>
+        Signal pressure is measured at the most recent decision. Run to end to
+        compare the full ten minutes. CSV export contains samples every five
+        seconds through the displayed time.
+      </p>
+    </dialog>
+    <script>
+      /*BUNDLE*/
+    </script>
+  </body>
+</html>

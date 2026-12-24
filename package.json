@@ -1,0 +1,21 @@
+{
+  "name": "citytwin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A paired traffic signal control experiment with a 3D city simulator",
+  "scripts": {
+    "build": "node build.js",
+    "train": "node experiments/train.js",
+    "benchmark": "node experiments/benchmark.js",
+    "test": "node --test tests/*.test.js",
+    "start": "node serve.js",
+    "sensitivity": "node experiments/sensitivity.js && node experiments/figure.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

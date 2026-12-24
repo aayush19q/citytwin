@@ -1,0 +1,20 @@
+name: Check simulator
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run train
+      - run: npm test
+      - run: npm run benchmark
+      - run: npm run sensitivity
+      - run: npm run build
+      - run: git diff --exit-code -- src/model.json experiments/runs.csv experiments/summary.json experiments/sensitivity.json
